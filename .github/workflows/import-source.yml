@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "import-staging/READY"
+      - "import-staging-v2/READY"
 
 permissions:
   contents: write
@@ -17,16 +17,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Reassemble and extract source snapshot
+      - name: Reassemble, verify and extract source snapshot
         shell: bash
         run: |
           set -euo pipefail
-          cat import-staging/part-*.b64 > /tmp/clipocr-source.b64
+          cat import-staging-v2/part-*.b64 > /tmp/clipocr-source.b64
           base64 --decode /tmp/clipocr-source.b64 > /tmp/clipocr-source.zip
+          echo "10d13b950fe02d3a03720f4e81c0382444a295211ddde8290a27ae4cac8e9eaf  /tmp/clipocr-source.zip" | sha256sum --check -
           mkdir /tmp/clipocr-source
           unzip -q /tmp/clipocr-source.zip -d /tmp/clipocr-source
+          test -f /tmp/clipocr-source/ClipOCR-0.6.0-pre-release/package.json
           cp -a /tmp/clipocr-source/ClipOCR-0.6.0-pre-release/. .
-          rm -rf import-staging
+          rm -rf import-staging-v2
       - name: Commit the complete source tree
         shell: bash
         run: |
